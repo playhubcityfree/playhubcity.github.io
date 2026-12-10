@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlayHub - Giochi gratis</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#100b2e,#17134b 55%,#09091b);color:#fff;min-height:100vh}
+header{padding:28px 18px;text-align:center;background:#0b0922;border-bottom:1px solid #393078}
+h1{margin:0;font-size:clamp(34px,8vw,56px);letter-spacing:1px;color:#a78bfa}header p{color:#c8c3e8;margin:10px 0 0}
+main{max-width:1000px;margin:auto;padding:28px 16px}
+.intro{text-align:center;margin-bottom:26px}.intro h2{font-size:28px;margin-bottom:8px}.intro p{color:#c9c5e8}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{background:#211b50;border:1px solid #4b3b91;border-radius:18px;padding:20px;box-shadow:0 10px 30px #0004}
+.card h3{margin:0 0 8px;color:#c4b5fd}.card p{color:#d5d1ee;min-height:42px}
+button{border:0;border-radius:10px;padding:11px 16px;background:#8b5cf6;color:white;font-weight:bold;cursor:pointer;margin:4px}
+button:hover{background:#7041db}.game-area{margin-top:24px;display:none;text-align:center}
+.panel{background:#15113b;border:1px solid #51419b;border-radius:16px;padding:18px}
+#snake{background:#080817;border:2px solid #6d5bd0;border-radius:8px;max-width:100%;touch-action:pan-y}
+#board{display:grid;grid-template-columns:repeat(3, minmax(65px,90px));gap:8px;justify-content:center;margin:18px auto}
+.cell{height:75px;font-size:30px;background:#30276d;border:1px solid #7562cb}
+#memory{display:grid;grid-template-columns:repeat(4, minmax(48px,70px));gap:8px;justify-content:center;margin:18px auto}
+.mem{height:65px;font-size:25px;padding:0;background:#393078}
+footer{text-align:center;color:#aaa5d1;padding:30px 12px;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>🎮 PlayHub</h1><p>Il tuo mondo di giochi, gratis!</p></header>
+<main>
+<section class="intro"><h2>Scegli il tuo gioco</h2><p>Gioca subito, senza account e senza pagare.</p></section>
+<div class="games">
+ <article class="card"><h3>🐍 Snake</h3><p>Mangia i punti e fai più punti possibile senza colpire i bordi o te stesso.</p><button onclick="startSnake()">Gioca</button></article>
+ <article class="card"><h3>⭕ Tris</h3><p>Una sfida per due giocatori sullo stesso dispositivo.</p><button onclick="startTic()">Gioca</button></article>
+ <article class="card"><h3>🧠 Memory</h3><p>Trova tutte le coppie di emoji uguali.</p><button onclick="startMemory()">Gioca</button></article>
+</div>
+<section class="game-area panel" id="area">
+ <h2 id="gameTitle"></h2><div id="gameContent"></div>
+ <button onclick="closeGame()">Torna ai giochi</button>
+</section>
+</main>
+<footer>PlayHub · Giochi gratuiti · Creato per divertirsi</footer>
+<script>
+const area=document.getElementById('area'), title=document.getElementById('gameTitle'), content=document.getElementById('gameContent');
+let snakeTimer=null, snake=null, ticBoard=[], ticTurn='X', memCards=[], memOpen=[], memDone=[];
+function show(name){clearInterval(snakeTimer);title.textContent=name;content.innerHTML='';area.style.display='block';area.scrollIntoView({behavior:'smooth'});}
+function closeGame(){clearInterval(snakeTimer);area.style.display='none';}
+function startTic(){show('⭕ Tris');ticBoard=Array(9).fill('');ticTurn='X';drawTic();}
+function drawTic(){content.innerHTML='<p id="ticStatus">Turno: '+ticTurn+'</p><div id="board"></div><button onclick="startTic()">Ricomincia</button>';let b=document.getElementById('board');ticBoard.forEach((v,i)=>{let x=document.createElement('button');x.className='cell';x.textContent=v;x.onclick=()=>ticMove(i);b.appendChild(x);});}
+function ticMove(i){if(ticBoard[i]||winner())return;ticBoard[i]=ticTurn;let w=winner();if(w){drawTic();document.getElementById('ticStatus').textContent='Ha vinto '+w+'!';}else if(ticBoard.every(Boolean)){drawTic();document.getElementById('ticStatus').textContent='Pareggio!';}else{ticTurn=ticTurn==='X'?'O':'X';drawTic();}}
+function winner(){for(let [a,b,c] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(ticBoard[a]&&ticBoard[a]===ticBoard[b]&&ticBoard[a]===ticBoard[c])return ticBoard[a];return '';}
+function startMemory(){show('🧠 Memory');let e=['🍕','🚀','🐱','⚽','🌟','🎧','🍉','🐼'];memCards=[...e,...e].sort(()=>Math.random()-.5);memOpen=[];memDone=[];drawMemory();}
+function drawMemory(){content.innerHTML='<p>Trova tutte le coppie!</p><div id="memory"></div><p id="memStatus"></p><button onclick="startMemory()">Ricomincia</button>';let g=document.getElementById('memory');memCards.forEach((v,i)=>{let b=document.createElement('button');b.className='mem';b.textContent=memDone.includes(i)||memOpen.includes(i)?v:'?';b.disabled=memDone.includes(i)||memOpen.includes(i);b.onclick=()=>flip(i);g.appendChild(b);});if(memDone.length===16)document.getElementById('memStatus').textContent='Grandeee! Hai trovato tutte le coppie!';}
+function flip(i){if(memOpen.length===2||memOpen.includes(i)||memDone.includes(i))return;memOpen.push(i);drawMemory();if(memOpen.length===2){if(memCards[memOpen[0]]===memCards[memOpen[1]]){memDone.push(...memOpen);memOpen=[];drawMemory();}else setTimeout(()=>{memOpen=[];drawMemory();},800);}}
+function startSnake(){show('🐍 Snake');content.innerHTML='<p>Punteggio: <span id="score">0</span></p><canvas id="snake" width="300" height="300"></canvas><div><button onclick="change(0,-1)">⬆️</button><br><button onclick="change(-1,0)">⬅️</button><button onclick="change(0,1)">⬇️</button><button onclick="change(1,0)">➡️</button></div><p>Usa le frecce della tastiera o i pulsanti.</p><button onclick="startSnake()">Ricomincia</button>';let c=document.getElementById('snake'),ctx=c.getContext('2d');snake={body:[{x:7,y:7},{x:6,y:7},{x:5,y:7}],dir:{x:1,y:0},food:{x:12,y:7},score:0,over:false};function tick(){if(snake.over)return;let h={x:snake.body[0].x+snake.dir.x,y:snake.body[0].y+snake.dir.y};if(h.x<0||h.y<0||h.x>=15||h.y>=15||snake.body.some(p=>p.x===h.x&&p.y===h.y)){snake.over=true;ctx.fillStyle='white';ctx.font='20px Arial';ctx.fillText('Game Over!',95,150);clearInterval(snakeTimer);return;}snake.body.unshift(h);if(h.x===snake.food.x&&h.y===snake.food.y){snake.score++;document.getElementById('score').textContent=snake.score;snake.food={x:Math.floor(Math.random()*15),y:Math.floor(Math.random()*15)};}else snake.body.pop();ctx.fillStyle='#080817';ctx.fillRect(0,0,300,300);ctx.fillStyle='#a78bfa';snake.body.forEach(p=>ctx.fillRect(p.x*20+1,p.y*20+1,18,18));ctx.fillStyle='#fb7185';ctx.fillRect(snake.food.x*20+2,snake.food.y*20+2,16,16);}snakeTimer=setInterval(tick,140);}
+function change(x,y){if(!snake||snake.over)return;if(x===-snake.dir.x&&y===-snake.dir.y)return;snake.dir={x,y};}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowUp')change(0,-1);if(e.key==='ArrowDown')change(0,1);if(e.key==='ArrowLeft')change(-1,0);if(e.key==='ArrowRight')change(1,0);});
+</script>
+</body></html>
