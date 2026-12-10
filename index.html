@@ -10,7 +10,7 @@
 <script>
 const data=[['snake','🐍','Snake','Arcade','Mangia i punti senza urtare i bordi.'],['tris','⭕','Tris','Puzzle','Sfida un amico sullo stesso dispositivo.'],['memory','🧠','Memory','Puzzle','Trova tutte le coppie.'],['click','⚡','Click Challenge','Arcade','Fai più clic possibile in 10 secondi.'],['reaction','🚦','Reaction Test','Abilità','Metti alla prova i tuoi riflessi.'],['guess','🔢','Indovina il numero','Puzzle','Trova il numero segreto da 1 a 100.']];
 let timer=null,snakeState=null;
-function render(){let q=document.getElementById('q').value.toLowerCase();list.innerHTML=data.filter(g=>(g[2]+' '+g[3]+' '+g[4]).toLowerCase().includes(q)).map(g=>`<article class="card"><div class="emoji">${g[1]}</div><small>${g[3]}</small><h3>${g[2]}</h3><p>${g[4]}</p><button class="play" onclick="start('${g[0]}')">Gioca ora</button></article>`).join('')}
+function render(){let q=document.getElementById('q').value.toLowerCase();document.getElementById( ' list ' ).innerHTML.=data.filter(g=>(g[2]+' '+g[3]+' '+g[4]).toLowerCase().includes(q)).map(g=>`<article class="card"><div class="emoji">${g[1]}</div><small>${g[3]}</small><h3>${g[2]}</h3><p>${g[4]}</p><button class="play" onclick="start('${g[0]}')">Gioca ora</button></article>`).join('')}
 function show(t,h){clearInterval(timer);clearTimeout(timer);gt.textContent=t;gc.innerHTML=h;game.style.display='block';game.scrollIntoView({behavior:'smooth'})}
 function closeGame(){clearInterval(timer);clearTimeout(timer);game.style.display='none'}
 function start(id){if(id==='snake')snake();if(id==='tris')tris();if(id==='memory')memory();if(id==='click')clicker();if(id==='reaction')reaction();if(id==='guess')guess()}
